@@ -1,0 +1,470 @@
+/* -----------------------------------------------------------
+   1. VARIABLES & FONTS
+----------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&display=swap');
+
+:root {
+  /* Colors */
+  --text: #4a1c3d;
+  --muted: #8b5a7d;
+  --pink-0: #ffd0e8;
+  --pink-1: #ffb3d9;
+  --pink-2: #ff9ec9;
+  --pink-3: #ff86bd;
+  --accent: #ff5ca0;
+  --stroke: rgba(255, 92, 160, 0.22);
+
+  /* Dimensions & Effects */
+  --env-w: 440px;
+  --env-h: 270px;
+  --env-radius: 18px;
+  --shadow: 0 20px 60px rgba(255, 105, 180, 0.25);
+  --line-height: 28px;
+}
+
+/* -----------------------------------------------------------
+   2. GLOBAL SETUP
+----------------------------------------------------------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-image: url("./assets/bg.png");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  min-height: 100vh;
+}
+
+/* Dark Vignette Background (Stage 2) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.6) 100%);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  z-index: 30;
+}
+
+body:has(.envelope.stage-2)::after { opacity: 1; }
+
+/* -----------------------------------------------------------
+   3. CARD & LAYOUT CONTAINERS
+----------------------------------------------------------- */
+.card {
+  width: min(640px, 95vw);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: visible !important;
+  user-select: none;
+}
+
+.front, .inside {
+  padding: 64px 32px 52px;
+  min-height: 460px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #ffffff;
+}
+
+.envelope-wrap {
+  position: relative;
+  z-index: 1;
+  transition: z-index 0s;
+}
+
+body:has(.envelope.stage-2) .envelope-wrap { z-index: 40; }
+
+/* -----------------------------------------------------------
+   4. THE ENVELOPE
+----------------------------------------------------------- */
+.envelope {
+  width: min(var(--env-w), 92vw);
+  height: var(--env-h);
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 12px 26px rgba(255, 105, 180, 0.30));
+}
+
+.pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--env-radius);
+  background: linear-gradient(180deg, var(--pink-2), var(--pink-3));
+  border: 2px solid var(--stroke);
+  overflow: hidden;
+}
+
+/* Side Flaps */
+.pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: linear-gradient(135deg, var(--pink-1), var(--pink-2));
+  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Bottom Flap */
+.pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: linear-gradient(0deg, var(--pink-1) 30%, var(--pink-0) 100%);
+  clip-path: url(#roundedBottomFlap);
+}
+
+/* Add a slight glow to Stage 1 to show it's active */
+.envelope.stage-1 .pocket {
+  box-shadow: 0 0 20px rgba(255, 182, 193, 0.5);
+}
+
+.flap {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: calc(65% + 1px);
+  transform-origin: top;
+  z-index: 10;
+  border-radius: var(--env-radius) var(--env-radius) 0 0;
+  overflow: hidden;
+  filter: drop-shadow(0px 5px 10px rgba(180, 40, 100, 0.35));
+  transition: transform 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94), z-index 0s 0s;
+}
+
+.flap::before, .flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: url(#roundedFlap);
+  backface-visibility: hidden;
+}
+
+.flap::before { background: linear-gradient(180deg, var(--pink-0), var(--pink-1) 80%, var(--pink-2)); z-index: 2; }
+.flap::after { background: linear-gradient(180deg, var(--pink-2), var(--pink-3)); transform: rotateX(180deg); z-index: 1; }
+
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 65%;
+  transform: translate(-50%, -50%);
+  z-index: 13;
+  transition: transform 500ms ease, opacity 260ms ease;
+  pointer-events: none;
+  animation: heart-pulse 2s infinite ease-in-out;
+}
+
+/* -----------------------------------------------------------
+   5. THE LETTER
+----------------------------------------------------------- */
+.letter {
+  position: absolute;
+  bottom: 2%;
+  left: 5%;
+  width: 90%;
+  height: 93%;
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    rgba(255, 158, 201, 0.35) 27px,
+    rgba(255, 158, 201, 0.35) 28px
+  );
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(180, 40, 100, 0.15);
+  z-index: 4;
+  transform: translateY(0);
+  transition: transform 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.letter-inner {
+  position: relative;
+  z-index: 20;
+  height: 100%;
+  padding: 28px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  font-family: 'Caveat', cursive;
+  text-align: left;
+  transition: opacity 0.5s ease;
+}
+
+.letter-inner h2, .letter-inner p, .letter-inner .letter-meta {
+  margin: 0;
+  line-height: var(--line-height);
+}
+
+.letter-inner h2 { font-size: 34px; font-weight: 600; margin-bottom: var(--line-height); }
+.letter-inner p#messagePreview { font-size: 24px; flex-grow: 1; }
+
+/* Container for buttons and signature */
+.letter-meta {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  line-height: var(--line-height);
+}
+
+.letter-buttons {
+  display: flex;
+  gap: 12px;
+  /* Hidden by default */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Only show buttons when in Stage 2 AND hovering the envelope/letter */
+.envelope.stage-2:hover .letter-buttons {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --- THEME GRADIENT BUTTONS --- */
+
+.btn-choice, #replay {
+  border: none;
+  background: linear-gradient(135deg, #ff9ec9 0%, #ff5ca0 100%);
+  color: white;
+  padding: 12px 28px;
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255, 92, 160, 0.4);
+  transition: all 0.3s ease;
+}
+
+.btn-choice:hover, #replay:hover {
+  transform: translateY(-3px) scale(1.05);
+  filter: brightness(1.1);
+  box-shadow: 0 8px 20px rgba(255, 92, 160, 0.6);
+}
+
+/* Adjust size specifically for the letter buttons */
+.btn-choice {
+  padding: 6px 20px;
+  font-size: 18px;
+}
+
+/* Separate styling for the "Replay" button container to give it space */
+.actions {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.signature {
+  font-size: 20px;
+  color: rgba(74, 28, 61, 0.7);
+  text-align: right;
+}
+
+/* -----------------------------------------------------------
+   6. STAGE ANIMATIONS & HOVERS
+----------------------------------------------------------- */
+
+/* Stage 1: Flap Opens */
+.envelope.stage-1 .flap, .envelope.stage-2 .flap {
+  transform: rotateX(180deg);
+  z-index: 3;
+  transition: transform 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94), z-index 0s 200ms;
+}
+
+.envelope.stage-1 .letter { transform: translateY(-40px); }
+.envelope.stage-1 .letter:hover { transform: translateY(-65px); animation: paperGlow 2s infinite; }
+.envelope.stage-1 .seal, .envelope.stage-2 .seal { opacity: 0; transform: translate(-50%, -50%) scale(0); animation: none; }
+
+/* Stage 2: Letter Slides Out (Stabilized) */
+.envelope.stage-2 .letter {
+  transform: translateY(-200px) scale(1.4);
+  z-index: 15 !important;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), z-index 0s;
+  transform-origin: center bottom;
+}
+
+.envelope.stage-2:hover .letter, .envelope.stage-2 .letter:hover { transform: translateY(-180px) scale(1.2) !important; }
+.envelope.stage-2 .letter:hover { transform: translateY(-200px) scale(1.4) !important; }
+.envelope.stage-2 .letter-inner {opacity: 1 !important;transition: opacity 0.5s ease 0.4s;}
+
+/* Stage 3: Fade Out */
+.envelope.stage-3 {
+  opacity: 0;
+  transform: translateY(40px) scale(0.9);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+}
+
+.letter-final .letter-inner {
+  opacity: 1 !important;
+  transition: none;
+}
+
+/* Ensure the text elements are visible and have high contrast */
+.letter-final h1,
+.letter-final p {
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: var(--text);
+}
+
+/* -----------------------------------------------------------
+   7. FINAL MESSAGE (INSIDE)
+----------------------------------------------------------- */
+/* Styling for the final response letter */
+.letter-final {
+  width: min(500px, 90vw);
+  min-height: 350px;
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    rgba(255, 158, 201, 0.35) 27px,
+    rgba(255, 158, 201, 0.35) 28px
+  );
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(180, 40, 100, 0.1);
+  padding: 40px 30px;
+  margin-bottom: 20px;
+  font-family: 'Caveat', cursive;
+  text-align: left;
+}
+
+.letter-final h1 {
+  font-size: 42px;
+  margin: 0 0 28px 0;
+  color: var(--accent);
+}
+
+.letter-final p {
+  font-size: 26px;
+  line-height: var(--line-height);
+  margin-bottom: 40px;
+  color: var(--text);
+}
+
+#inside .actions {
+  z-index: 100;
+}
+
+/* -----------------------------------------------------------
+   8. MISC: STICKERS, PARTICLES, KEYFRAMES
+----------------------------------------------------------- */
+.sticker { position: absolute; width: 80px; z-index: 20; pointer-events: none; }
+.sticker.tl { top: -20px; left: -20px; transform: rotate(-15deg); scale: 1.5; }
+.sticker.tr { top: -20px; right: -20px; transform: rotate(15deg); scale: 1.5; }
+.sticker.bl { bottom: -20px; left: -20px; transform: rotate(-10deg); scale: 1.5; }
+.sticker.br { bottom: -20px; right: -20px; transform: rotate(10deg); scale: 2.0; }
+
+/* Container for both buttons and signature */
+.letter-meta {
+  margin-top: auto; /* Keeps it on the last line */
+  display: flex;
+  justify-content: space-between; /* Buttons left, Signature right */
+  align-items: center;
+  width: 100%;
+  line-height: var(--line-height);
+}
+
+/* Specific styling for the small choice buttons */
+.letter-buttons {
+  display: flex;
+  gap: 8px; /* Space between Yes and No */
+}
+
+#sad-gif-container {
+  width: 250px; /* Adjust size of the emoji */
+  pointer-events: auto;
+  text-align: center;
+}
+
+/* Ensure the Tenor script doesn't break the layout */
+#sad-gif-container .tenor-gif-embed {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.signature {
+  font-size: 20px;
+  color: rgba(74, 28, 61, 0.7);
+  text-align: right;
+}
+
+/* --- FIXED HEART CSS --- */
+.heart-particle {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: -1; /* Behind everything */
+  /* Add a slight blur to create depth */
+  animation: burst-out var(--p-dur) ease-out both;
+}
+
+.heart-particle.type-1::before { content: '💗'; }
+.heart-particle.type-2::before { content: '💕'; }
+.heart-particle.type-3::before { content: '💖'; }
+
+.confetti-particle {
+  position: fixed;
+  top: -20px;
+  width: 12px;
+  height: 12px;
+  z-index: 1000; /* Way in front */
+  pointer-events: none;
+  border-radius: 2px;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes heart-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.15); } }
+@keyframes paperGlow { 0%, 100% { box-shadow: 0 0 12px rgba(180, 40, 100, 0.15); } 50% { box-shadow: 0 0 24px rgba(255, 92, 160, 0.45); } }
+@keyframes fadeInMessage { from { opacity: 0; } to { opacity: 1; } }
+@keyframes burst-out {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    /* This moves the heart from center to the random JS coordinates */
+    transform: translate(calc(-50% + var(--p-tx)), calc(-50% + var(--p-ty)))
+               rotate(var(--p-rot))
+               scale(var(--p-scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) { .flap, .letter, .seal { transition: none !important; } }

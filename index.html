@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>💌 Valentine Card 💌</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="card" id="card">
+      <img src="./assets/1.png" class="sticker tl" alt="">
+      <img src="./assets/2.png" class="sticker tr" alt="">
+      <img src="./assets/3.png" class="sticker bl" alt="">
+      <img src="./assets/4.png" class="sticker br" alt="">
+
+      <section class="front" id="front" aria-hidden="false">
+
+        <div id="sad-gif-container" style="display: none; position: absolute; z-index: 50; flex-direction: column; align-items: center;">
+          <video id="disintegrate-video" width="250" height="250" playsinline>
+            <source src="./assets/disintegrate.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <p style="font-family: 'Caveat', cursive; font-size: 24px; margin-top: 10px;">...oh.</p>
+        </div>
+
+        <div id="sayonara-container" style="display: none; position: absolute; z-index: 50; flex-direction: column; align-items: center;">
+          <img src="./assets/whoops.png" id="sayonara-img" width="250" alt="Goodbye">
+        </div>
+
+        <div class="envelope-wrap">
+          <div class="envelope" id="envelope" role="button" aria-label="Open envelope" tabindex="0">
+            <div class="letter" id="letter">
+              <div class="letter-inner">
+                <h2>To: <span id="toName">you</span> 💘</h2>
+                <p id="messagePreview">Will you be my Valentine's...?</p>
+                <div class="letter-meta">
+                  <div class="letter-buttons">
+                    <button type="button" class="btn-choice" data-choice="yes">Yes</button>
+                    <button type="button" class="btn-choice" data-choice="no">No</button>
+                  </div>
+                  <div class="signature">
+                    From: <span id="fromName2">Someone who adores you</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pocket" aria-hidden="true"></div>
+            <div class="flap" aria-hidden="true"></div>
+
+            <div class="seal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="34" height="34" role="img" aria-label="">
+                <defs>
+                  <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ff7ab8" />
+                    <stop offset="0.55" stop-color="#ff5ca0" />
+                    <stop offset="1" stop-color="#ff3f8f" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M32 56s-18.5-10.9-24.7-23.2C2.8 23.4 7.6 12.8 18.5 11.4c5.4-.7 10.2 1.8 13.5 6.1
+                     3.3-4.3 8.1-6.8 13.5-6.1C56.4 12.8 61.2 23.4 56.7 32.8 50.5 45.1 32 56 32 56z"
+                  fill="url(#hg)"
+                />
+                <path
+                  d="M20 18c4-2.2 8.3-1.2 11 2.1"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.55)"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <audio id="snd-yay" src="./assets/yay.mp3"></audio>
+      <audio id="snd-disintegrate" src="./assets/disintegrate.mp3"></audio>
+      <audio id="snd-sayonara" src="./assets/sayonara.mp3"></audio>
+      <audio id="bg-music" src="./assets/music.mp3" loop></audio>
+
+      <section class="inside" id="inside" aria-hidden="true">
+        <div class="letter-final">
+          <div class="letter-inner">
+            <h1 id="finalTitle">Yay! 💖</h1>
+            <p id="finalMessage">I am so happy you said yes!</p>
+
+            <div class="letter-meta">
+              <div class="signature">
+                Always, <span id="finalFrom">Someone who adores you</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="replay" type="button">✨ Replay Again . . . ✨</button>
+        </div>
+      </section>
+    </main>
+
+    <svg width="0" height="0" style="position: absolute;">
+      <defs>
+        <clipPath id="roundedFlap" clipPathUnits="objectBoundingBox">
+          <path d="M 0,0 L 1,0 L 1,0.35 Q 1,0.7 0.5,1 Q 0,0.7 0,0.35 L 0,0 Z"/>
+        </clipPath>
+
+        <clipPath id="roundedBottomFlap" clipPathUnits="objectBoundingBox">
+          <path d="M -0.05,1.05 L 0.44,0.63 Q 0.5,0.57 0.56,0.63 L 1.05,1.05 Z"/>
+        </clipPath>
+      </defs>
+    </svg>
+
+    <script src="./script.js" defer></script>
+  </body>
+</html>
